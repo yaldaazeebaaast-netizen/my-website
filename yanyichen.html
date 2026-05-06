@@ -1,0 +1,279 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>闫怡辰 Yichen Yan | Portfolio</title>
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script src="https://unpkg.com/vue@3/dist/vue.global.js"></script>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/animate.css/4.1.1/animate.min.css"/>
+    <style>
+        :root {
+            --pku-red: #8C0000;
+            --dark-bg: #0a0a0a;
+            --card-bg: #161616;
+        }
+        body {
+            background-color: var(--dark-bg);
+            color: #e0e0e0;
+            font-family: 'Inter', "PingFang SC", sans-serif;
+            overflow-x: hidden;
+        }
+        /* Hero 区域：文字进一步左移，背景图确保人脸不被遮挡 */
+        .hero-section {
+            height: 100vh;
+            position: relative;
+            background: linear-gradient(90deg, rgba(10,10,10,1) 30%, rgba(10,10,10,0.2) 65%, rgba(10,10,10,0) 100%),
+                        url('https://link.jiyiho.cn/orfile/view.php/ec85b7400f14fdbfc876fc93c6f2ab9c.jpg');
+            background-size: cover;
+            background-position: center right;
+            display: flex;
+            align-items: center;
+            padding-left: 5%; /* 进一步向左调整 */
+        }
+
+        /* 模态框动画 */
+        .modal-enter-active, .modal-leave-active { transition: opacity 0.4s; }
+        .modal-enter-from, .modal-leave-to { opacity: 0; }
+        
+        .portfolio-scroll {
+            display: flex;
+            overflow-x: auto;
+            gap: 2rem;
+            padding: 1rem 0 3rem 0;
+            scrollbar-width: none;
+        }
+        .portfolio-scroll::-webkit-scrollbar { display: none; }
+        
+        .work-card {
+            min-width: 400px;
+            height: 500px;
+            position: relative;
+            border-radius: 8px;
+            overflow: hidden;
+            flex-shrink: 0;
+            cursor: zoom-in;
+            border: 1px solid rgba(255,255,255,0.05);
+            transition: all 0.5s cubic-bezier(0.165, 0.84, 0.44, 1);
+        }
+        .work-card:hover {
+            transform: translateY(-10px);
+            border-color: var(--pku-red);
+        }
+        .work-overlay {
+            background: linear-gradient(to top, rgba(0,0,0,0.9) 10%, transparent 100%);
+            position: absolute;
+            bottom: 0;
+            width: 100%;
+            padding: 2rem 1.5rem;
+        }
+
+        #star-canvas {
+            position: absolute;
+            top: 0; left: 0; width: 100%; height: 100%;
+            pointer-events: none; z-index: 1; opacity: 0.3;
+        }
+        .name-glow {
+            text-shadow: 0 0 20px rgba(140, 0, 0, 0.6);
+        }
+    </style>
+</head>
+<body>
+    <div id="app">
+        <!-- 极简导航 -->
+        <nav class="fixed w-full z-50 px-12 py-8 flex justify-between items-center">
+            <div class="text-xl font-bold tracking-tighter name-glow text-white">{{ t.name }}</div>
+            <div class="flex items-center space-x-8 text-[11px] font-bold tracking-[0.2em]">
+                <a href="#edu" class="hover:text-pku-red transition">EDUCATION</a>
+                <a href="#works" class="hover:text-pku-red transition">PORTFOLIO</a>
+                <button @click="toggleLang" class="px-3 py-1 border border-pku-red text-pku-red hover:bg-pku-red hover:text-white transition">
+                    {{ lang === 'zh' ? 'EN' : 'CN' }}
+                </button>
+            </div>
+        </nav>
+
+        <!-- Hero 区域 -->
+        <section class="hero-section">
+            <canvas id="star-canvas"></canvas>
+            <div class="z-10 animate__animated animate__fadeInLeft max-w-xl">
+                <h2 class="text-pku-red font-bold tracking-[0.5em] mb-4 text-[10px] uppercase">Peking University</h2>
+                <h1 class="text-7xl font-black text-white mb-6 tracking-tighter leading-none">{{ t.name }}</h1>
+                <p class="text-lg text-gray-400 leading-relaxed mb-10 border-l-2 border-pku-red/40 pl-6 font-light">
+                    {{ t.intro.motto }}
+                </p>
+                <div class="flex space-x-12">
+                    <div>
+                        <span class="block text-[9px] text-pku-red font-bold uppercase tracking-widest mb-1">GPA</span>
+                        <span class="text-lg font-medium text-white">3.89 / 4.00</span>
+                    </div>
+                    <div>
+                        <span class="block text-[9px] text-pku-red font-bold uppercase tracking-widest mb-1">Major</span>
+                        <span class="text-lg font-medium text-white">{{ t.intro.major }}</span>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 教育与经历 -->
+        <section id="edu" class="py-24 px-12">
+            <div class="max-w-6xl mx-auto grid grid-cols-1 md:grid-cols-2 gap-16">
+                <!-- 教育 -->
+                <div>
+                    <h2 class="text-xs text-pku-red font-bold tracking-[0.4em] uppercase mb-10">{{ t.nav_edu }}</h2>
+                    <div v-for="edu in t.eduList" class="mb-10 group">
+                        <div class="flex justify-between items-baseline mb-2">
+                            <h3 class="text-xl font-bold text-white group-hover:text-pku-red transition">{{ edu.school }}</h3>
+                            <span class="text-xs font-mono text-gray-600">{{ edu.date }}</span>
+                        </div>
+                        <p class="text-gray-400 text-sm mb-2">{{ edu.degree }}</p>
+                        <p class="text-gray-600 text-xs italic">{{ edu.achievement }}</p>
+                    </div>
+                </div>
+                <!-- 经历 -->
+                <div>
+                    <h2 class="text-xs text-pku-red font-bold tracking-[0.4em] uppercase mb-10">{{ t.nav_exp }}</h2>
+                    <div v-for="exp in t.internList" class="mb-10">
+                        <h3 class="text-xl font-bold text-white mb-1">{{ exp.company }}</h3>
+                        <p class="text-pku-red text-xs font-bold mb-3">{{ exp.role }}</p>
+                        <ul class="space-y-1">
+                            <li v-for="item in exp.points" class="text-gray-500 text-xs flex items-start">
+                                <span class="mr-2 text-pku-red">/</span> {{ item }}
+                            </li>
+                        </ul>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 剪辑作品 (独立模块) -->
+        <section class="py-20 px-12 bg-[#080808] border-y border-white/5">
+            <div class="max-w-6xl mx-auto flex flex-col md:flex-row items-center gap-12">
+                <div class="md:w-1/2">
+                    <h2 class="text-xs text-pku-red font-bold tracking-[0.4em] uppercase mb-4">Editing Works</h2>
+                    <h3 class="text-4xl font-black text-white mb-6">{{ t.video_title }}</h3>
+                    <p class="text-gray-500 text-sm mb-8 leading-relaxed">{{ t.video_desc }}</p>
+                    <a href="https://viddynest.com/v/Zw-XHx4O3l" target="_blank" class="inline-block border border-pku-red text-pku-red px-8 py-3 text-xs font-bold hover:bg-pku-red hover:text-white transition">
+                        WATCH VIDEO / 立即观看 →
+                    </a>
+                </div>
+                <div class="md:w-1/2 w-full aspect-video bg-black rounded-lg overflow-hidden border border-white/10 group">
+                    <iframe class="w-full h-full grayscale group-hover:grayscale-0 transition duration-700" src="https://mpvideo.qpic.cn/0bc3muaraaabcuadpeywbfufczodcbsqceaa.f10002.mp4?dis_k=890192fc7e619df4760038b6e269b6b0&dis_t=1778066556&play_scene=10120&auth_info=Eu/3xqkLEntGs8XSm1pYRUsIcmoWAE92dDkWMxxBdFAoOidORCAJNjEuOUMyMFVlXwI=&auth_key=a97907ac77555ec12073aa47484f29b0&vid=wxv_3972100138658578448&format_id=10002&support_redirect=0&mmversion=false" frameborder="0"></iframe>
+                </div>
+            </div>
+        </section>
+
+        <!-- 平面作品集 -->
+        <section id="works" class="py-32 px-12">
+            <div class="max-w-7xl mx-auto">
+                <h2 class="text-xs text-pku-red font-bold tracking-[0.4em] uppercase mb-12">Design Portfolio</h2>
+                <div class="portfolio-scroll">
+                    <div v-for="(img, index) in images" @click="openModal(img)" class="work-card group">
+                        <img :src="img.url" class="w-full h-full object-cover transition duration-1000 group-hover:scale-105">
+                        <div class="work-overlay">
+                            <span class="text-pku-red font-mono text-[9px] tracking-widest uppercase">Project 0{{ index + 1 }}</span>
+                            <h3 class="text-xl font-bold text-white mt-1">{{ img.title }}</h3>
+                        </div>
+                    </div>
+                </div>
+            </div>
+        </section>
+
+        <!-- 模态框 -->
+        <transition name="modal">
+            <div v-if="selectedWork" class="fixed inset-0 z-[100] flex items-center justify-center p-6 bg-black/95 backdrop-blur-md" @click.self="selectedWork = null">
+                <div class="max-w-5xl w-full grid grid-cols-1 md:grid-cols-3 gap-10">
+                    <div class="md:col-span-2">
+                        <img :src="selectedWork.url" class="w-full h-auto rounded shadow-2xl">
+                    </div>
+                    <div class="flex flex-col justify-center">
+                        <h2 class="text-3xl font-bold text-white mb-4">{{ selectedWork.title }}</h2>
+                        <p class="text-gray-500 text-sm mb-10 leading-relaxed">{{ selectedWork.desc }}</p>
+                        <button @click="selectedWork = null" class="text-pku-red font-bold text-xs tracking-widest border-b border-pku-red self-start pb-1">CLOSE / 返回</button>
+                    </div>
+                </div>
+            </div>
+        </transition>
+
+        <footer class="py-20 text-center text-[10px] text-gray-700 tracking-[0.3em] uppercase">
+            2400018708@STU.PKU.EDU.CN | 北京大学 闫怡辰
+        </footer>
+    </div>
+
+    <script>
+        const { createApp } = Vue
+        createApp({
+            data() {
+                return {
+                    lang: 'zh',
+                    selectedWork: null,
+                    // 精准对应的四个作品信息
+                    images: [
+                        { url: "https://link.jiyiho.cn/orfile/view.php/3ea2ab9804e652c58a24d1d32cc85ba2.png", title: "AIMUN 组委招聘视觉", desc: "北京大学亚洲国际模拟联合国大会（AIMUN）年度组委招新主视觉设计，展现国际化与学术深度。" },
+                        { url: "https://link.jiyiho.cn/orfile/view.php/e54db4861d0f4d4319afcd22d2b6976a.png", title: "iGCU 实习活动海报", desc: "北京大学中外人文交流研究基地（iGCU）实习生招募及系列活动海报设计。" },
+                        { url: "https://link.jiyiho.cn/orfile/view.php/868c600e10276fd6c1c34ca711c9397b.png", title: "马年新年祝福视觉", desc: "2026 丙午马年新年贺岁设计，融合传统生肖元素与现代审美。" },
+                        { url: "https://link.jiyiho.cn/orfile/view.php/09e2a5ba88dd7028a155c60e46ada720.png", title: "iGCU 年度报告封面", desc: "北京大学中外人文交流研究基地年度工作报告封面，体现智库的权威性与专业度。" }
+                    ],
+                    content: {
+                        zh: {
+                            name: '闫怡辰',
+                            nav_edu: '学术背景', nav_exp: '实践履历',
+                            video_title: '剪辑作品', video_desc: '多语种外交实务与学术交流现场纪实，展现跨文化沟通的视听维度。',
+                            intro: { motto: '博学笃行，以计算思维溯古典文明之源。深耕波斯语研究与外交实务，探索 AI 驱动下的跨文化知识重建。', major: '波斯语 + 外交学双学位' },
+                            eduList: [
+                                { school: '北京大学', degree: '波斯语 + 外交学双学位', date: '2024 - 至今', achievement: 'GPA 3.89 / 获李彦宏奖学金' },
+                                { school: '巴塞罗那自治大学', degree: '西班牙政治与社会 (暑校)', date: '2025 SUMMER', achievement: '最终成绩: 96/100[cite: 1]' }
+                            ],
+                            internList: [
+                                { company: 'iGCU 中外人文交流研究基地', role: '项目管理实习生', points: ['统筹智库学术项目，负责多语言资料校译。', '支持高规格国际会议会务与数字化传播。[cite: 1]'] },
+                                { company: '挑战杯跨学科赛道', role: '科研项目负责人', points: ['主导波斯语古典文本智能翻译项目，获校内前 6%。[cite: 1]'] }
+                            ]
+                        },
+                        en: {
+                            name: 'Yichen Yan',
+                            nav_edu: 'Education', nav_exp: 'Experience',
+                            video_title: 'Video Editing', video_desc: 'Documenting diplomatic practices and academic exchanges through professional video editing.',
+                            intro: { motto: 'Bridging ancient civilizations with computational intelligence. Exploring AI-driven cross-cultural reconstruction.', major: 'Persian & Diplomacy' },
+                            eduList: [
+                                { school: 'Peking University', degree: 'Persian & Diplomacy', date: '2024 - Pres.', achievement: 'GPA 3.89 / Robin Li Scholar[cite: 1]' },
+                                { school: 'UAB Barcelona', degree: 'Spanish Politics (Summer)', date: '2025 Summer', achievement: 'Grade: 96/100[cite: 1]' }
+                            ],
+                            internList: [
+                                { company: 'iGCU Think Tank', role: 'Project Intern', points: ['Managing academic projects and multi-lingual resources.', 'Supporting international forums.[cite: 1]'] },
+                                { company: 'Challenge Cup', role: 'Project Lead', points: ['Leading AI-driven classical translation, Top 6% at PKU.[cite: 1]'] }
+                            ]
+                        }
+                    }
+                }
+            },
+            computed: { t() { return this.content[this.lang] } },
+            methods: { 
+                toggleLang() { this.lang = this.lang === 'zh' ? 'en' : 'zh' },
+                openModal(work) { this.selectedWork = work }
+            },
+            mounted() { initStars(); }
+        }).mount('#app')
+
+        function initStars() {
+            const canvas = document.getElementById('star-canvas');
+            const ctx = canvas.getContext('2d');
+            let stars = [];
+            function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+            window.addEventListener('resize', resize); resize();
+            class Star {
+                constructor() { this.reset(); }
+                reset() {
+                    this.x = Math.random() * canvas.width;
+                    this.y = Math.random() * canvas.height;
+                    this.size = Math.random() * 1.2;
+                    this.alpha = Math.random();
+                }
+                update() { this.y -= 0.2; if (this.y < 0) this.reset(); }
+                draw() { ctx.fillStyle = `rgba(140, 0, 0, ${this.alpha})`; ctx.beginPath(); ctx.arc(this.x, this.y, this.size, 0, Math.PI * 2); ctx.fill(); }
+            }
+            for(let i=0; i<80; i++) stars.push(new Star());
+            function animate() { ctx.clearRect(0,0, canvas.width, canvas.height); stars.forEach(s => { s.update(); s.draw(); }); requestAnimationFrame(animate); }
+            animate();
+        }
+    </script>
+</body>
+</html>
